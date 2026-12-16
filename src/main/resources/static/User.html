@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="km" xmlns:th="http://www.thymeleaf.org">
+    
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TikTok - User Management</title>
+
+    <link rel="stylesheet" href="/Css/Users.css">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Shortly</h1>
+        <span>User Management</span>
+    </header>
+
+    <section class="form-section">
+
+        <h2 id="formTitle">Create New User</h2>
+
+        <form id="userForm">
+
+            <input type="hidden" id="userId">
+
+            <input type="text"
+                   id="username"
+                   placeholder="Username"
+                   required>
+
+            <input type="email"
+                   id="email"
+                   placeholder="Email"
+                   required>
+
+            <input type="password"
+                   id="password"
+                   placeholder="Password"
+                   required>
+
+            <input type="text"
+                   id="fullName"
+                   placeholder="Full Name">
+
+            <textarea id="bio"
+                      placeholder="Write your bio..."></textarea>
+
+            <button type="submit" id="submitBtn">
+                Create User
+            </button>
+
+            <button type="button"
+                    id="cancelBtn"
+                    class="cancel-btn"
+                    hidden>
+                Cancel
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </section>
+
+    <section class="users-section">
+
+        <h2>All Users</h2>
+
+        <div id="usersList"></div>
+
+    </section>
+
+</div>
+
+<script src="/js/Users.js"></script>
+
+</body>
+</html>

@@ -13,9 +13,5 @@ public class AdminController {
         return "admin/login";
     }
 
-    // Show Admin Dashboard
-    @GetMapping("/admin/dashboard")
-    public String dashboard() {
-        return "admin/dashboard";
-    }
+    
 }

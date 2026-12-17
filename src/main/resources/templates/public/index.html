@@ -5,131 +5,263 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>TikTok - Discover Videos</title>
+    <title>TikTok | Explore</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    <!-- CSS -->
+    <link rel="stylesheet" th:href="@{/Css/index.css}">
 
-        body {
-            background: #111;
-            color: white;
-            font-family: Arial, sans-serif;
-        }
-
-        header {
-            height: 65px;
-            background: #000;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 35px;
-            border-bottom: 1px solid #333;
-        }
-
-        .logo {
-            font-size: 27px;
-            font-weight: bold;
-        }
-
-        .logo span {
-            color: #fe2c55;
-        }
-
-        header a {
-            color: white;
-            text-decoration: none;
-            background: #fe2c55;
-            padding: 10px 20px;
-            border-radius: 5px;
-        }
-
-        .feed {
-            max-width: 600px;
-            margin: 25px auto;
-            padding: 10px;
-        }
-
-        .video-card {
-            background: #222;
-            margin-bottom: 25px;
-            padding: 15px;
-            border-radius: 12px;
-        }
-
-        .video-player {
-            width: 100%;
-            max-height: 650px;
-            background: black;
-            border-radius: 10px;
-        }
-
-        .video-info {
-            padding: 15px 5px;
-        }
-
-        .video-info h3 {
-            margin-bottom: 8px;
-        }
-
-        .video-info p {
-            color: #bbb;
-        }
-
-        .empty {
-            text-align: center;
-            margin-top: 100px;
-            color: #aaa;
-        }
-    </style>
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
 
-<header>
-    <div class="logo">Tik<span>Tok</span></div>
+<div class="app">
 
-    <a href="/admin/login">Admin Login</a>
-</header>
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
 
-<main class="feed">
+        <div class="logo">
+            <i class="fa-brands fa-tiktok"></i> TikTok
+        </div>
 
-    <div th:if="${#lists.isEmpty(videos)}" class="empty">
-        <h2>No videos available</h2>
-        <p>Videos will appear here when published.</p>
-    </div>
+        <!-- SEARCH -->
+        <form class="search-box" action="/search" method="get">
+            <i class="fa-solid fa-magnifying-glass"></i>
 
-    <div class="video-card" th:each="video : ${videos}">
+            <input
+                type="text"
+                name="keyword"
+                placeholder="Search"
+                th:value="${keyword}">
+        </form>
 
-        <!-- Video streaming will be connected next -->
-        <video class="video-player"
-               controls
-               preload="metadata">
-        </video>
+        <!-- MENU -->
+        <nav class="menu">
 
-        <div class="video-info">
+            <a th:href="@{/}" class="menu-item">
+                <i class="fa-solid fa-house"></i>
+                <span>For You</span>
+            </a>
 
-            <h3 th:text="${video.title}">
-                Video Title
-            </h3>
+            <a th:href="@{/}" class="menu-item active">
+                <i class="fa-solid fa-compass"></i>
+                <span>Explore</span>
+            </a>
 
-            <p th:text="${video.caption}">
-                Video description
-            </p>
+            <a href="/following" class="menu-item protected">
+                <i class="fa-solid fa-user-group"></i>
+                <span>Following</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-clapperboard"></i>
+                <span>Short Videos</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-tower-broadcast"></i>
+                <span>LIVE</span>
+            </a>
+
+            <a href="/upload" class="menu-item protected">
+                <i class="fa-solid fa-square-plus"></i>
+                <span>Upload</span>
+            </a>
+
+            <a href="/profile" class="menu-item protected">
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+            </a>
+
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-ellipsis"></i>
+                <span>More</span>
+            </a>
+
+        </nav>
+
+        <!-- LOGIN -->
+        <div class="login-area" id="loginArea">
+
+            <button class="login-btn" onclick="goToLogin()">
+                Log in
+            </button>
 
             <p>
-                Views:
-                <span th:text="${video.viewCount}">0</span>
+                By continuing, you agree to our Terms of Service.
             </p>
 
         </div>
 
-    </div>
+        <div class="sidebar-footer">
+            <strong>Company</strong>
+            <p>About TikTok</p>
+            <p>Contact</p>
+            <p>© 2026 TikTok Clone</p>
+        </div>
 
-</main>
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP CATEGORY -->
+        <header class="top-nav">
+
+            <div class="categories" id="categories">
+
+                <button class="category active" data-category="All">
+                    All
+                </button>
+
+                <button class="category" data-category="Shows">
+                    Shows
+                </button>
+
+                <button class="category" data-category="Comedy">
+                    Comedy
+                </button>
+
+                <button class="category" data-category="Anime">
+                    Anime & Comics
+                </button>
+
+                <button class="category" data-category="Games">
+                    Games
+                </button>
+
+                <button class="category" data-category="Daily Life">
+                    Daily Life
+                </button>
+
+                <button class="category" data-category="Sports">
+                    Sports
+                </button>
+
+                <button class="category" data-category="Education">
+                    Education
+                </button>
+
+                <button class="category" data-category="Food">
+                    Food
+                </button>
+
+                <button class="category" data-category="Society">
+                    Society
+                </button>
+
+                <button class="category" data-category="Relationship">
+                    Relationship
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- VIDEO SECTION -->
+        <section class="explore-section">
+
+            <div class="section-heading">
+                <h2>Explore Videos</h2>
+                <span>Discover videos you may like</span>
+            </div>
+
+            <div class="video-grid" id="videoGrid">
+
+                <!-- Temporary preview cards -->
+
+                <article class="video-card" data-category="Daily Life">
+
+                    <div class="video-thumbnail thumbnail-one">
+                        <i class="fa-solid fa-play play-icon"></i>
+                        <span class="views">87K views</span>
+                    </div>
+
+                    <div class="video-info">
+                        <h4>Beautiful moments in daily life ✨</h4>
+                        <p>@kanika</p>
+                    </div>
+
+                </article>
+
+
+                <article class="video-card" data-category="Games">
+
+                    <div class="video-thumbnail thumbnail-two">
+                        <i class="fa-solid fa-gamepad preview-icon"></i>
+                        <i class="fa-solid fa-play play-icon"></i>
+                        <span class="views">74.7K views</span>
+                    </div>
+
+                    <div class="video-info">
+                        <h4>Let's play together 🎮</h4>
+                        <p>@gamer</p>
+                    </div>
+
+                </article>
+
+
+                <article class="video-card" data-category="Shows">
+
+                    <div class="video-thumbnail thumbnail-three">
+                        <i class="fa-solid fa-clapperboard preview-icon"></i>
+                        <i class="fa-solid fa-play play-icon"></i>
+                        <span class="views">18.3K views</span>
+                    </div>
+
+                    <div class="video-info">
+                        <h4>Best drama moments ❤️</h4>
+                        <p>@drama_channel</p>
+                    </div>
+
+                </article>
+
+
+                <article class="video-card" data-category="Education">
+
+                    <div class="video-thumbnail thumbnail-four">
+                        <i class="fa-solid fa-graduation-cap preview-icon"></i>
+                        <i class="fa-solid fa-play play-icon"></i>
+                        <span class="views">82.3K views</span>
+                    </div>
+
+                    <div class="video-info">
+                        <h4>Learn something new today</h4>
+                        <p>@education</p>
+                    </div>
+
+                </article>
+
+
+                <article class="video-card" data-category="Daily Life">
+
+                    <div class="video-thumbnail thumbnail-five">
+                        <i class="fa-solid fa-camera preview-icon"></i>
+                        <i class="fa-solid fa-play play-icon"></i>
+                        <span class="views">52.4K views</span>
+                    </div>
+
+                    <div class="video-info">
+                        <h4>My beautiful countryside 🌿</h4>
+                        <p>@travel</p>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- JavaScript -->
+<script th:src="@{/js/feed.js}"></script>
 
 </body>
 </html>

@@ -5,67 +5,69 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
 
+    // Password Encoder
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Security Configuration
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
         http
-
             .authorizeHttpRequests(auth -> auth
 
-                // Public access
+                // PUBLIC: Guest can access
                 .requestMatchers(
                     "/",
                     "/search",
-                    "/videos/**",
-                    "/css/**",
+                    "/login",
+                    "/register",
+                    "/admin/login",
+                    "/Css/**",
                     "/js/**",
                     "/images/**",
-                    "/api/public/**"
+                    "/favicon.ico"
                 ).permitAll()
 
-                // Admin login page
-                .requestMatchers("/admin/login").permitAll()
+                // PUBLIC: Watch published videos
+                .requestMatchers(
+                    "/videos/**",
+                    "/api/videos/**"
+                ).permitAll()
 
-                // Admin only
+                // USER: Login required
+                .requestMatchers(
+                    "/upload/**",
+                    "/profile/**",
+                    "/following/**",
+                    "/api/likes/**",
+                    "/api/comments/**",
+                    "/api/follows/**",
+                    "/api/saved-videos/**"
+                ).hasAnyRole("USER", "ADMIN")
+
+                // ADMIN ONLY
                 .requestMatchers(
                     "/admin/**",
                     "/api/admin/**"
                 ).hasRole("ADMIN")
 
-                // Registered users
-                .requestMatchers("/api/user/**")
-                    .hasAnyRole("USER", "ADMIN")
-
                 // Other pages
-                .anyRequest().authenticated()
+                .anyRequest().permitAll()
             )
 
-            // Admin login
             .formLogin(form -> form
                 .loginPage("/admin/login")
-                .loginProcessingUrl("/admin/login")
-                .defaultSuccessUrl("/admin/dashboard", true)
-                .failureUrl("/admin/login?error")
-                .permitAll()
-            )
-
-            // Logout
-            .logout(logout -> logout
-                .logoutUrl("/admin/logout")
-                .logoutSuccessUrl("/")
                 .permitAll()
             );
 

@@ -29,7 +29,8 @@ public class User {
     @Lob
     @Column(name = "BIO", columnDefinition = "CLOB")
     private String bio;
-
+    @Column(name = "IS_ADMIN", nullable = false)
+    private Integer isAdmin = 0;
 
     // PROFILE_IMAGE ជា BFILE
     // មិន map ជា byte[] ឬ @Lob ក្នុង JPA ទេ។
@@ -55,6 +56,9 @@ public class User {
         if (status == null) {
             status = "ACTIVE";
         }
+        if (isAdmin == null) {
+          isAdmin = 0;
+           }
     }
 
     public Long getUserId() {
@@ -134,5 +138,12 @@ public class User {
 
 public void setRole(String role) {
     this.role = role;
+}
+public Integer getIsAdmin() {
+    return isAdmin;
+}
+
+public void setIsAdmin(Integer isAdmin) {
+    this.isAdmin = isAdmin;
 }
 }

@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Video | TikTok</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f5f7;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #fe2c55;
+        }
+
+        input[type="file"] {
+            background: #fafafa;
+        }
+
+        .upload-btn {
+            width: 100%;
+            padding: 15px;
+            background: #fe2c55;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .upload-btn:hover {
+            background: #d91f46;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #555;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #fe2c55;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            padding: 12px;
+            border-radius: 7px;
+            background: #e9f8ee;
+            color: #16753a;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a th:href="@{/dashboard}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <h1>Upload Video</h1>
+
+    <p class="subtitle">
+        Share your video with the TikTok community.
+    </p>
+
+    <div class="message" th:if="${successMessage}"
+         th:text="${successMessage}">
+    </div>
+<div class="message" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+    <form th:action="@{/upload}"
+          method="post"
+          enctype="multipart/form-data">
+
+        <div class="form-group">
+            <label for="title">Video Title</label>
+            <input type="text"
+                   id="title"
+                   name="title"
+                   placeholder="Enter video title"
+                   maxlength="255"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="caption">Caption</label>
+            <textarea id="caption"
+                      name="caption"
+                      placeholder="Write something about your video..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="videoFile">Choose Video</label>
+            <input type="file"
+                   id="videoFile"
+                   name="videoFile"
+                   accept="video/mp4,video/webm,video/quicktime"
+                   required>
+        </div>
+
+        <button type="submit" class="upload-btn">
+            Upload Video
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

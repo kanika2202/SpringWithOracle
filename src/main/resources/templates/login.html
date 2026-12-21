@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login | TikTok</title>
+
+    <title>Login | TikTok</title>
 
     <style>
         * {
@@ -71,9 +72,20 @@
             cursor: pointer;
         }
 
+        button:hover {
+            background: #e5254b;
+        }
+
         .error {
             color: #ff6b6b;
             text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            color: #4ade80;
+            text-align: center;
+            margin-bottom: 15px;
         }
 
         .back {
@@ -83,6 +95,11 @@
             color: white;
             text-decoration: none;
         }
+
+        .register {
+            color: #fe2c55;
+            text-decoration: none;
+        }
     </style>
 </head>
 
@@ -90,37 +107,46 @@
 
 <div class="login-box">
 
-    <h1><span class="logo">TikTok</span> Admin</h1>
+    <h1><span class="logo">TikTok</span></h1>
 
-    <p>Sign in to manage your platform</p>
+    <p>Welcome back! Please sign in to your account.</p>
 
     <div th:if="${param.error}" class="error">
         Invalid username or password!
     </div>
 
-    <div th:if="${param.logout}">
-        You have been logged out.
+    <div th:if="${param.logout}" class="success">
+        You have been logged out successfully.
     </div>
 
-    <form th:action="@{/admin/login}" method="post">
+    <form th:action="@{/login}" method="post">
 
         <label>Username</label>
-        <input type="text"
-               name="username"
-               placeholder="Enter username"
-               required>
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter your username"
+            required
+        >
 
         <label>Password</label>
-        <input type="password"
-               name="password"
-               placeholder="Enter password"
-               required>
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+        >
 
         <button type="submit">Login</button>
 
     </form>
 
-    <a href="/" class="back">Back to Homepage</a>
+    <p>
+        Don't have an account?
+        <a th:href="@{/register}" class="register">Register</a>
+    </p>
+
+    <a th:href="@{/}" class="back">Back to Homepage</a>
 
 </div>
 

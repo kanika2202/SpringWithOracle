@@ -1,20 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>TikTok | Explore</title>
 
-    <!-- CSS -->
     <link rel="stylesheet" th:href="@{/Css/index.css}">
-
-    <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-
 <body>
 
 <div class="app">
@@ -26,73 +20,52 @@
             <i class="fa-brands fa-tiktok"></i> TikTok
         </div>
 
-        <!-- SEARCH -->
-        <form class="search-box" action="/search" method="get">
+        <form class="search-box" th:action="@{/search}" method="get">
             <i class="fa-solid fa-magnifying-glass"></i>
-
-            <input
-                type="text"
-                name="keyword"
-                placeholder="Search"
-                th:value="${keyword}">
+            <input type="text" name="keyword" placeholder="Search" th:value="${keyword}">
         </form>
 
-        <!-- MENU -->
         <nav class="menu">
-
             <a th:href="@{/}" class="menu-item">
-                <i class="fa-solid fa-house"></i>
-                <span>For You</span>
+                <i class="fa-solid fa-house"></i><span>For You</span>
             </a>
-
             <a th:href="@{/}" class="menu-item active">
-                <i class="fa-solid fa-compass"></i>
-                <span>Explore</span>
+                <i class="fa-solid fa-compass"></i><span>Explore</span>
             </a>
-
-            <a href="/following" class="menu-item protected">
-                <i class="fa-solid fa-user-group"></i>
-                <span>Following</span>
+            <a th:href="@{/following}" class="menu-item protected">
+                <i class="fa-solid fa-user-group"></i><span>Following</span>
             </a>
-
             <a href="#" class="menu-item">
-                <i class="fa-solid fa-clapperboard"></i>
-                <span>Short Videos</span>
+                <i class="fa-solid fa-clapperboard"></i><span>Short Videos</span>
             </a>
-
             <a href="#" class="menu-item">
-                <i class="fa-solid fa-tower-broadcast"></i>
-                <span>LIVE</span>
+                <i class="fa-solid fa-tower-broadcast"></i><span>LIVE</span>
             </a>
-
-            <a href="/upload" class="menu-item protected">
-                <i class="fa-solid fa-square-plus"></i>
-                <span>Upload</span>
+            <a th:href="@{/upload}" class="menu-item protected">
+                <i class="fa-solid fa-square-plus"></i><span>Upload</span>
             </a>
-
-            <a href="/profile" class="menu-item protected">
-                <i class="fa-regular fa-user"></i>
-                <span>Profile</span>
+            <a th:href="@{/profile}" class="menu-item protected">
+                <i class="fa-regular fa-user"></i><span>Profile</span>
             </a>
-
             <a href="#" class="menu-item">
-                <i class="fa-solid fa-ellipsis"></i>
-                <span>More</span>
+                <i class="fa-solid fa-ellipsis"></i><span>More</span>
             </a>
-
         </nav>
 
-        <!-- LOGIN -->
-        <div class="login-area" id="loginArea">
+        <!-- GUEST -->
+        <div class="login-area" th:if="${!loggedIn}">
+            <a th:href="@{/login}" class="login-btn">Log in</a>
+            <a th:href="@{/register}" class="register-btn">Register</a>
+            <p>By continuing, you agree to our Terms of Service.</p>
+        </div>
 
-            <button class="login-btn" onclick="goToLogin()">
-                Log in
-            </button>
-
-            <p>
-                By continuing, you agree to our Terms of Service.
-            </p>
-
+        <!-- LOGGED-IN USER -->
+        <div class="login-area" th:if="${loggedIn}">
+            <p>Welcome, <strong th:text="${username}">User</strong></p>
+            <a th:href="@{/dashboard}" class="register-btn">My Dashboard</a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="login-btn">Log out</button>
+            </form>
         </div>
 
         <div class="sidebar-footer">
@@ -101,68 +74,27 @@
             <p>Contact</p>
             <p>© 2026 TikTok Clone</p>
         </div>
-
     </aside>
-
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOP CATEGORY -->
         <header class="top-nav">
-
             <div class="categories" id="categories">
-
-                <button class="category active" data-category="All">
-                    All
-                </button>
-
-                <button class="category" data-category="Shows">
-                    Shows
-                </button>
-
-                <button class="category" data-category="Comedy">
-                    Comedy
-                </button>
-
-                <button class="category" data-category="Anime">
-                    Anime & Comics
-                </button>
-
-                <button class="category" data-category="Games">
-                    Games
-                </button>
-
-                <button class="category" data-category="Daily Life">
-                    Daily Life
-                </button>
-
-                <button class="category" data-category="Sports">
-                    Sports
-                </button>
-
-                <button class="category" data-category="Education">
-                    Education
-                </button>
-
-                <button class="category" data-category="Food">
-                    Food
-                </button>
-
-                <button class="category" data-category="Society">
-                    Society
-                </button>
-
-                <button class="category" data-category="Relationship">
-                    Relationship
-                </button>
-
+                <button class="category active" data-category="All">All</button>
+                <button class="category" data-category="Shows">Shows</button>
+                <button class="category" data-category="Comedy">Comedy</button>
+                <button class="category" data-category="Anime">Anime &amp; Comics</button>
+                <button class="category" data-category="Games">Games</button>
+                <button class="category" data-category="Daily Life">Daily Life</button>
+                <button class="category" data-category="Sports">Sports</button>
+                <button class="category" data-category="Education">Education</button>
+                <button class="category" data-category="Food">Food</button>
+                <button class="category" data-category="Society">Society</button>
+                <button class="category" data-category="Relationship">Relationship</button>
             </div>
-
         </header>
 
-
-        <!-- VIDEO SECTION -->
         <section class="explore-section">
 
             <div class="section-heading">
@@ -170,98 +102,82 @@
                 <span>Discover videos you may like</span>
             </div>
 
+            <p th:if="${#lists.isEmpty(videos)}">No videos yet.</p>
+
             <div class="video-grid" id="videoGrid">
 
-                <!-- Temporary preview cards -->
+                <article class="video-card" data-category="All"
+                         th:each="video : ${videos}"
+                         th:data-src="@{/videos/{id}/stream(id=${video.videoId})}"
+                         th:data-title="${video.title}"
+                         th:data-caption="${video.caption}"
+                         th:data-user="${video.user.username}"
+                         th:data-views="${video.viewCount != null ? video.viewCount : 0}"
+                         tabindex="0" role="button" aria-label="Open video">
 
-                <article class="video-card" data-category="Daily Life">
-
-                    <div class="video-thumbnail thumbnail-one">
-                        <i class="fa-solid fa-play play-icon"></i>
-                        <span class="views">87K views</span>
+                    <div class="video-thumbnail">
+                        <video th:src="@{/videos/{id}/stream(id=${video.videoId})}"
+                               muted preload="metadata"
+                               style="width:100%; height:100%; object-fit:cover;">
+                        </video>
                     </div>
 
                     <div class="video-info">
-                        <h4>Beautiful moments in daily life ✨</h4>
-                        <p>@kanika</p>
+                        <h4 th:text="${video.title}">Title</h4>
+                        <p th:text="'@' + ${video.user.username}">@user</p>
+                        <p th:text="${video.viewCount} + ' views'">0 views</p>
                     </div>
-
-                </article>
-
-
-                <article class="video-card" data-category="Games">
-
-                    <div class="video-thumbnail thumbnail-two">
-                        <i class="fa-solid fa-gamepad preview-icon"></i>
-                        <i class="fa-solid fa-play play-icon"></i>
-                        <span class="views">74.7K views</span>
-                    </div>
-
-                    <div class="video-info">
-                        <h4>Let's play together 🎮</h4>
-                        <p>@gamer</p>
-                    </div>
-
-                </article>
-
-
-                <article class="video-card" data-category="Shows">
-
-                    <div class="video-thumbnail thumbnail-three">
-                        <i class="fa-solid fa-clapperboard preview-icon"></i>
-                        <i class="fa-solid fa-play play-icon"></i>
-                        <span class="views">18.3K views</span>
-                    </div>
-
-                    <div class="video-info">
-                        <h4>Best drama moments ❤️</h4>
-                        <p>@drama_channel</p>
-                    </div>
-
-                </article>
-
-
-                <article class="video-card" data-category="Education">
-
-                    <div class="video-thumbnail thumbnail-four">
-                        <i class="fa-solid fa-graduation-cap preview-icon"></i>
-                        <i class="fa-solid fa-play play-icon"></i>
-                        <span class="views">82.3K views</span>
-                    </div>
-
-                    <div class="video-info">
-                        <h4>Learn something new today</h4>
-                        <p>@education</p>
-                    </div>
-
-                </article>
-
-
-                <article class="video-card" data-category="Daily Life">
-
-                    <div class="video-thumbnail thumbnail-five">
-                        <i class="fa-solid fa-camera preview-icon"></i>
-                        <i class="fa-solid fa-play play-icon"></i>
-                        <span class="views">52.4K views</span>
-                    </div>
-
-                    <div class="video-info">
-                        <h4>My beautiful countryside 🌿</h4>
-                        <p>@travel</p>
-                    </div>
-
                 </article>
 
             </div>
-
         </section>
-
     </main>
-
 </div>
 
-<!-- JavaScript -->
-<script th:src="@{/js/feed.js}"></script>
+<div class="video-viewer" id="videoViewer" role="dialog" aria-modal="true" aria-label="Video viewer">
+    <div class="viewer-media">
+        <button class="viewer-close" id="viewerClose" type="button" aria-label="Close">&times;</button>
+        <video id="viewerVideo" controls autoplay playsinline></video>
+        <div class="viewer-actions" aria-label="Video actions">
+            <button class="viewer-action follow-action" id="followAction" type="button">
+                <span class="action-icon"><i class="fa-solid fa-user-plus"></i></span>
+                <span>Follow</span>
+            </button>
+            <button class="viewer-action" id="likeAction" type="button" aria-pressed="false">
+                <span class="action-icon"><i class="fa-solid fa-heart"></i></span>
+                <span class="action-count" id="likeCount">12.4K</span>
+            </button>
+            <button class="viewer-action" id="commentAction" type="button">
+                <span class="action-icon"><i class="fa-solid fa-comment-dots"></i></span>
+                <span class="action-count">159</span>
+            </button>
+            <button class="viewer-action" id="saveAction" type="button" aria-pressed="false">
+                <span class="action-icon"><i class="fa-solid fa-bookmark"></i></span>
+                <span class="action-count" id="saveCount">Save</span>
+            </button>
+        </div>
+    </div>
+    <aside class="viewer-panel">
+        <div class="viewer-details">
+            <p class="viewer-user" id="viewerUser">@user</p>
+            <h2 id="viewerTitle"></h2>
+            <p id="viewerCaption"></p>
+            <p class="viewer-meta" id="viewerViews"></p>
+        </div>
+        <div class="comments-heading">Comments (159)</div>
+        <div class="comments-list">
+            <div class="comment-item">
+                <strong>@viewer</strong>
+                <p>This looks great!</p>
+            </div>
+        </div>
+        <form class="comment-form" id="commentForm">
+            <input id="commentInput" type="text" placeholder="Add comment..." aria-label="Add comment">
+            <button type="submit" aria-label="Post comment"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+    </aside>
+</div>
 
+<script th:src="@{/js/feed.js}"></script>
 </body>
 </html>

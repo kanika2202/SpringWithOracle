@@ -17,49 +17,91 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder) {
+    public UserService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    // CREATE USER
+    // CREATE USER / REGISTER
     @Transactional
     public User createUser(UserRequest request) {
 
-        if (userRepository.existsByUsername(request.getUsername())) {
-            throw new RuntimeException("Username already exists");
+        // Validate required fields
+        if (request.getFullName() == null
+                || request.getFullName().isBlank()) {
+            throw new RuntimeException("Full name is required");
         }
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+        if (request.getUsername() == null
+                || request.getUsername().isBlank()) {
+            throw new RuntimeException("Username is required");
         }
 
+        if (request.getEmail() == null
+                || request.getEmail().isBlank()) {
+            throw new RuntimeException("Email is required");
+        }
+
+        if (request.getPassword() == null
+                || request.getPassword().length() < 8) {
+            throw new RuntimeException(
+                    "Password must be at least 8 characters"
+            );
+        }
+
+        String username = request.getUsername().trim();
+        String email = request.getEmail().trim().toLowerCase();
+
+        // Check duplicate username
+        if (userRepository.existsByUsername(username)) {
+            throw new RuntimeException(
+                    "Username already exists"
+            );
+        }
+
+        // Check duplicate email
+        if (userRepository.existsByEmail(email)) {
+            throw new RuntimeException(
+                    "Email already exists"
+            );
+        }
+
+        // Create new user
         User user = new User();
 
-        user.setUsername(request.getUsername());
-        user.setEmail(request.getEmail());
+        user.setFullName(request.getFullName().trim());
+        user.setUsername(username);
+        user.setEmail(email);
 
+        // Hash password
         user.setPasswordHash(
                 passwordEncoder.encode(request.getPassword())
         );
 
-        user.setFullName(request.getFullName());
         user.setBio(request.getBio());
+
+ user.setRole("USER");
+user.setStatus("ACTIVE");
 
         return userRepository.save(user);
     }
 
     // GET ALL USERS
     public List<User> getAllUsers() {
+
         return userRepository.findAll();
     }
 
     // GET USER BY ID
     public User getUserById(Long id) {
+
         return userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new RuntimeException("User not found")
+                );
     }
 
     // UPDATE USER
@@ -68,49 +110,76 @@ public class UserService {
 
         User user = getUserById(id);
 
+        // Update username
         if (request.getUsername() != null
-                && !request.getUsername().equals(user.getUsername())) {
+                && !request.getUsername().isBlank()) {
 
-            if (userRepository.existsByUsername(request.getUsername())) {
-                throw new RuntimeException("Username already exists");
+            String username = request.getUsername().trim();
+
+            if (!username.equals(user.getUsername())
+                    && userRepository.existsByUsername(username)) {
+
+                throw new RuntimeException(
+                        "Username already exists"
+                );
             }
 
-            user.setUsername(request.getUsername());
+            user.setUsername(username);
         }
 
+        // Update email
         if (request.getEmail() != null
-                && !request.getEmail().equals(user.getEmail())) {
+                && !request.getEmail().isBlank()) {
 
-            if (userRepository.existsByEmail(request.getEmail())) {
-                throw new RuntimeException("Email already exists");
+            String email = request.getEmail()
+                    .trim().toLowerCase();
+
+            if (!email.equalsIgnoreCase(user.getEmail())
+                    && userRepository.existsByEmail(email)) {
+
+                throw new RuntimeException(
+                        "Email already exists"
+                );
             }
 
-            user.setEmail(request.getEmail());
+            user.setEmail(email);
         }
 
+        // Update full name
         if (request.getFullName() != null) {
-            user.setFullName(request.getFullName());
+            user.setFullName(request.getFullName().trim());
         }
 
+        // Update bio
         if (request.getBio() != null) {
             user.setBio(request.getBio());
         }
 
+        // Update password
         if (request.getPassword() != null
                 && !request.getPassword().isBlank()) {
+
+            if (request.getPassword().length() < 8) {
+                throw new RuntimeException(
+                        "Password must be at least 8 characters"
+                );
+            }
 
             user.setPasswordHash(
                     passwordEncoder.encode(request.getPassword())
             );
         }
 
+        // Do not allow changing role through this method
         return userRepository.save(user);
     }
 
     // DELETE USER
     @Transactional
     public void deleteUser(Long id) {
+
         User user = getUserById(id);
+
         userRepository.delete(user);
     }
 }

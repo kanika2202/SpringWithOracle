@@ -113,6 +113,25 @@ body {
     background: #e5254d;
 }
 
+.register-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #fe2c55;
+    border-radius: 7px;
+    color: #fe2c55;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+}
+
+.register-btn:hover {
+    background: #fe2c55;
+    color: white;
+}
+
 .login-area p {
     color: #777;
     font-size: 11px;
@@ -279,7 +298,193 @@ body {
 
 .video-info p {
     color: #999;
+}
+
+/* TIKTOK-STYLE VIDEO VIEWER */
+.video-viewer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #000;
+}
+
+.video-viewer.open {
+    display: grid;
+    grid-template-columns: minmax(0, 68%) minmax(320px, 32%);
+}
+
+.viewer-media {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #111;
+}
+
+.viewer-media video {
+    width: 100%;
+    height: 100%;
+    max-height: 100vh;
+    object-fit: contain;
+}
+
+.viewer-close {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0,0,0,.65);
+    color: #fff;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.viewer-actions {
+    position: absolute;
+    right: 18px;
+    bottom: 35px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.viewer-action {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    text-shadow: 0 1px 3px #000;
+}
+
+.action-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(30,30,30,.9);
+    font-size: 21px;
+}
+
+.viewer-action.active .action-icon,
+.viewer-action[aria-pressed="true"] .action-icon {
+    color: #fe2c55;
+}
+
+.follow-action .action-icon {
+    background: #fe2c55;
+    color: #fff;
+}
+
+.follow-action.following .action-icon {
+    background: rgba(30,30,30,.9);
+    color: #fff;
+}
+
+.viewer-panel {
+    background: #fff;
+    color: #161616;
+    min-width: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.viewer-details {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.viewer-details h2 {
+    font-size: 21px;
+    margin: 8px 0;
+}
+
+.viewer-details p {
+    color: #555;
+    margin: 6px 0;
+}
+
+.viewer-details .viewer-user {
+    color: #111;
+    font-weight: bold;
+}
+
+.viewer-details .viewer-meta {
+    color: #888;
     font-size: 13px;
+}
+
+.comments-heading {
+    padding: 16px 24px 8px;
+    font-weight: bold;
+}
+
+.comments-list {
+    padding: 8px 24px;
+    flex: 1;
+}
+
+.comment-item {
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+
+.comment-item p {
+    margin-top: 4px;
+    color: #555;
+}
+
+.comment-form {
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px;
+}
+
+.comment-form input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 10px 14px;
+}
+
+.comment-form button {
+    border: 0;
+    background: #fe2c55;
+    color: #fff;
+    width: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .video-viewer.open {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(55vh, 1fr) 45vh;
+        overflow-y: auto;
+    }
+
+    .viewer-media {
+        min-height: 55vh;
+    }
+
+    .video-viewer {
+        font-size: 13px;
+    }
 }
 
 /* RESPONSIVE */
@@ -328,7 +533,8 @@ body {
         text-align: center;
     }
 
-    .login-btn {
+    .login-btn,
+    .register-btn {
         font-size: 11px;
         padding: 10px 3px;
     }

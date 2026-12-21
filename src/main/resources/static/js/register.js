@@ -1,82 +1,108 @@
 
-const registerForm = document.getElementById("registerForm");
+document.addEventListener("DOMContentLoaded", function () {
 
-registerForm.addEventListener("submit", async function (event) {
-
-    // Prevent page refresh
-    event.preventDefault();
-
-    // Get values from inputs
-    const fullName = document.getElementById("fullName").value.trim();
-    const username = document.getElementById("username").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-    const bio = document.getElementById("bio").value.trim();
-
-    const message = document.getElementById("message");
+    const registerForm = document.getElementById("registerForm");
     const registerBtn = document.getElementById("registerBtn");
+    const message = document.getElementById("message");
 
-    // Check password
-    if (password !== confirmPassword) {
-        message.style.color = "#ff4d4d";
-        message.textContent = "Passwords do not match!";
-        return;
-    }
+    registerForm.addEventListener("submit", async function (event) {
 
-    if (password.length < 8) {
-        message.style.color = "#ff4d4d";
-        message.textContent = "Password must be at least 8 characters!";
-        return;
-    }
+        event.preventDefault();
 
-    // Prepare user data
-    const userData = {
-        fullName: fullName,
-        username: username,
-        email: email,
-        password: password,
-        bio: bio
-    };
+        // Get form values
+        const fullName = document.getElementById("fullName").value.trim();
+        const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        const bio = document.getElementById("bio").value.trim();
 
-    try {
-
-        registerBtn.disabled = true;
-        registerBtn.textContent = "Creating account...";
-
-        // Send data to Spring Boot API
-        const response = await fetch("/api/users", {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify(userData)
-        });
-
-        const result = await response.json().catch(() => null);
-
-        if (!response.ok) {
-            throw new Error(
-                result?.message || result?.error || "Registration failed!"
-            );
+        // Validate
+        if (!fullName || !username || !email || !password) {
+            showMessage("Please fill in all required fields.", "red");
+            return;
         }
 
-        message.style.color = "#00d084";
-        message.textContent = "Account created successfully!";
+        if (password.length < 8) {
+            showMessage("Password must be at least 8 characters.", "red");
+            return;
+        }
 
-        registerForm.reset();
+        if (password !== confirmPassword) {
+            showMessage("Passwords do not match!", "red");
+            return;
+        }
 
-    } catch (error) {
+        // Loading
+        registerBtn.disabled = true;
+        registerBtn.textContent = "Creating Account...";
+        showMessage("", "");
 
-        message.style.color = "#ff4d4d";
-        message.textContent = error.message;
+        try {
 
-    } finally {
+            // Send POST request
+            const response = await fetch("/api/users", {
+                method: "POST",
 
-        registerBtn.disabled = false;
-        registerBtn.textContent = "Sign Up";
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    fullName: fullName,
+                    username: username,
+                    email: email,
+                    password: password,
+                    bio: bio
+
+                })
+            });
+
+            // Read response
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || `Registration failed (${response.status})`
+                );
+            }
+
+            // Success
+            showMessage(
+                "Account created successfully! Redirecting to login...",
+                "green"
+            );
+
+            registerForm.reset();
+
+            setTimeout(() => {
+                window.location.href = "/login";
+            }, 1500);
+
+        } catch (error) {
+
+            console.error("Registration Error:", error);
+
+            showMessage(
+                error.message || "Something went wrong. Please try again.",
+                "red"
+            );
+
+        } finally {
+
+            registerBtn.disabled = false;
+            registerBtn.textContent = "Sign Up";
+
+        }
+
+    });
+
+    // Display message
+    function showMessage(text, color) {
+
+        message.textContent = text;
+        message.style.color = color;
 
     }
 

@@ -3,12 +3,12 @@ package projectoracle.example.tiktok.Controller;
 
 import projectoracle.example.tiktok.Repository.UserRepository;
 import projectoracle.example.tiktok.Repository.VideoRepository;
-
-
+import projectoracle.example.tiktok.entity.User;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.security.core.Authentication;
 
 @Controller
 public class DashboardController {
@@ -24,30 +24,40 @@ public class DashboardController {
         this.videoRepository = videoRepository;
     }
 
-    @GetMapping("/admin/dashboard")
-    public String dashboard(Model model) {
+    @GetMapping("/dashboard")
+    public String dashboard(
+            Authentication authentication,
+            Model model) {
 
-        // Count all users
-        long totalUsers = userRepository.count();
+        // Get logged-in username
+        String username = authentication.getName();
 
-        // Count all videos
-        long totalVideos = videoRepository.count();
+        // Find logged-in user
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                    new RuntimeException("User not found")
+                );
 
-        // Calculate total views
-        long totalViews = videoRepository.findAll()
-                .stream()
-                .mapToLong(video ->
-                    video.getViewCount() == null
-                        ? 0L
-                        : video.getViewCount()
-                )
-                .sum();
+        // Get videos belonging to this user
+        var myVideos = videoRepository
+                .findByUser_UserIdOrderByCreatedAtDesc(
+                        user.getUserId()
+                );
 
-        // Send statistics to HTML
-        model.addAttribute("totalUsers", totalUsers);
+        // Count user's videos
+        long totalVideos = videoRepository
+                .countByUser_UserId(user.getUserId());
+
+        // Calculate user's total views
+        Long totalViews = videoRepository
+                .getTotalViewsByUserId(user.getUserId());
+
+        // Send data to dashboard HTML
+        model.addAttribute("user", user);
+        model.addAttribute("myVideos", myVideos);
         model.addAttribute("totalVideos", totalVideos);
         model.addAttribute("totalViews", totalViews);
 
-        return "admin/dashboard";
+        return "dashboard";
     }
 }

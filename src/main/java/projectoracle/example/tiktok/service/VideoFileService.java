@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Service
@@ -33,12 +32,37 @@ public class VideoFileService {
             String title,
             String caption) throws IOException {
 
+        // 1. Validate user ID
+        if (userId == null) {
+            throw new IllegalArgumentException(
+                    "User ID is required");
+        }
+
+        // 2. Validate title
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Video title is required");
+        }
+
+        title = title.trim();
+
+        if (title.length() > 255) {
+            throw new IllegalArgumentException(
+                    "Title cannot exceed 255 characters");
+        }
+
+        // 3. Validate video file
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException(
                     "Please select a video file");
         }
 
-        // Get original filename
+        // Maximum file size: 100 MB
+        if (file.getSize() > 100L * 1024 * 1024) {
+            throw new IllegalArgumentException(
+                    "Video size cannot exceed 100 MB");
+        }
+
         String originalName = file.getOriginalFilename();
 
         if (originalName == null || originalName.isBlank()) {
@@ -46,7 +70,7 @@ public class VideoFileService {
                     "Invalid video filename");
         }
 
-        // Get file extension
+        // 4. Check file extension
         String extension = "";
 
         int dotIndex = originalName.lastIndexOf(".");
@@ -56,33 +80,35 @@ public class VideoFileService {
                     .toLowerCase();
         }
 
-        // Allow supported video formats
         if (!extension.matches("\\.(mp4|webm|mov)")) {
             throw new IllegalArgumentException(
                     "Only MP4, WEBM and MOV are allowed");
         }
 
-        // Generate unique filename
-        String newFileName =
-                UUID.randomUUID() + extension;
+        // 5. Generate unique filename
+        String newFileName = UUID.randomUUID() + extension;
 
-        // External storage directory
-        Path directory = Paths.get(storagePath);
+        // 6. Create storage directory
+        Path directory = Paths.get(storagePath)
+                .toAbsolutePath()
+                .normalize();
 
         Files.createDirectories(directory);
 
-        Path destination =
-                directory.resolve(newFileName);
+        Path destination = directory.resolve(newFileName);
 
-        // Save actual video file
+        boolean fileSaved = false;
+
         try {
-            Files.copy(
-                    file.getInputStream(),
-                    destination,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
 
-            // Insert BFILE reference into Oracle
+            // 7. Save actual video file
+            try (var inputStream = file.getInputStream()) {
+                Files.copy(inputStream, destination);
+            }
+
+            fileSaved = true;
+
+            // 8. Insert video information into Oracle
             String sql = """
                 INSERT INTO VIDEOS (
                     USER_ID,
@@ -92,7 +118,9 @@ public class VideoFileService {
                     VIDEO_NAME,
                     VIDEO_TYPE,
                     VIDEO_SIZE,
-                    STATUS
+                    VIEW_COUNT,
+                    STATUS,
+                    CREATED_AT
                 )
                 VALUES (
                     ?,
@@ -102,9 +130,17 @@ public class VideoFileService {
                     ?,
                     ?,
                     ?,
-                    'PUBLISHED'
+                    0,
+                    'PUBLISHED',
+                    SYSTIMESTAMP
                 )
                 """;
+
+            String contentType = file.getContentType();
+
+            if (contentType == null) {
+                contentType = "application/octet-stream";
+            }
 
             int result = jdbcTemplate.update(
                     sql,
@@ -113,9 +149,7 @@ public class VideoFileService {
                     caption,
                     newFileName,
                     newFileName,
-                    file.getContentType() != null
-                            ? file.getContentType()
-                            : "application/octet-stream",
+                    contentType,
                     file.getSize()
             );
 
@@ -128,11 +162,13 @@ public class VideoFileService {
 
         } catch (IOException | RuntimeException e) {
 
-            // Remove external file if database insert fails
-            try {
-                Files.deleteIfExists(destination);
-            } catch (IOException cleanupError) {
-                e.addSuppressed(cleanupError);
+            // Remove saved file if database operation fails
+            if (fileSaved) {
+                try {
+                    Files.deleteIfExists(destination);
+                } catch (IOException cleanupError) {
+                    e.addSuppressed(cleanupError);
+                }
             }
 
             throw e;

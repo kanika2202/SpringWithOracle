@@ -7,7 +7,6 @@ import projectoracle.example.tiktok.Repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-
 import org.springframework.stereotype.Service;
 
 @Service
@@ -28,16 +27,10 @@ public class CustomUserDetailsService implements UserDetailsService {
                     new UsernameNotFoundException("User not found")
                 );
 
-        String role = user.getRole().trim().toUpperCase();
-
-        if (role.startsWith("ROLE_")) {
-            role = role.substring(5);
-        }
-
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
                 .password(user.getPasswordHash())
-                .roles(role)
+                .roles("USER")
                 .disabled(!"ACTIVE".equalsIgnoreCase(user.getStatus()))
                 .build();
     }

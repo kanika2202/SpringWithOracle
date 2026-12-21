@@ -6,9 +6,11 @@ import projectoracle.example.tiktok.dto.UserRequest;
 import projectoracle.example.tiktok.service.UserService;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -21,14 +23,27 @@ public class UserController {
         this.userService = userService;
     }
 
-    // CREATE USER
+    // REGISTER USER - PUBLIC
     @PostMapping
-    public ResponseEntity<User> createUser(
+    public ResponseEntity<?> createUser(
             @RequestBody UserRequest request) {
 
-        return ResponseEntity.ok(
-                userService.createUser(request)
-        );
+        try {
+            User user = userService.createUser(request);
+
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(user);
+
+        } catch (RuntimeException exception) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(Map.of(
+                        "message",
+                        exception.getMessage()
+                    ));
+        }
     }
 
     // GET ALL USERS
@@ -68,6 +83,8 @@ public class UserController {
 
         userService.deleteUser(id);
 
-        return ResponseEntity.ok("User deleted successfully");
+        return ResponseEntity.ok(
+                "User deleted successfully"
+        );
     }
 }

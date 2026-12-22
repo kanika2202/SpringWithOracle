@@ -1,187 +1,556 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>TikTok | Explore</title>
 
     <link rel="stylesheet" th:href="@{/Css/index.css}">
+
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
+
 <body>
 
 <div class="app">
 
     <!-- LEFT SIDEBAR -->
+
     <aside class="sidebar">
 
         <div class="logo">
             <i class="fa-brands fa-tiktok"></i> TikTok
         </div>
 
-        <form class="search-box" th:action="@{/search}" method="get">
+        <form class="search-box"
+              th:action="@{/search}"
+              method="get">
+
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" name="keyword" placeholder="Search" th:value="${keyword}">
+
+            <input type="text"
+                   name="keyword"
+                   placeholder="Search"
+                   th:value="${keyword}">
+
         </form>
 
+
+        <!-- MENU -->
+
         <nav class="menu">
+
             <a th:href="@{/}" class="menu-item">
-                <i class="fa-solid fa-house"></i><span>For You</span>
+                <i class="fa-solid fa-house"></i>
+                <span>For You</span>
             </a>
+
             <a th:href="@{/}" class="menu-item active">
-                <i class="fa-solid fa-compass"></i><span>Explore</span>
+                <i class="fa-solid fa-compass"></i>
+                <span>Explore</span>
             </a>
-            <a th:href="@{/dashboard/following}" class="menu-item protected">
-                <i class="fa-solid fa-user-group"></i><span>Following</span>
+
+            <a th:href="@{/dashboard/following}"
+               class="menu-item protected">
+
+                <i class="fa-solid fa-user-group"></i>
+                <span>Following</span>
+
             </a>
+
             <a href="#" class="menu-item">
-                <i class="fa-solid fa-clapperboard"></i><span>Short Videos</span>
+                <i class="fa-solid fa-clapperboard"></i>
+                <span>Short Videos</span>
             </a>
+
             <a href="#" class="menu-item">
-                <i class="fa-solid fa-tower-broadcast"></i><span>LIVE</span>
+                <i class="fa-solid fa-tower-broadcast"></i>
+                <span>LIVE</span>
             </a>
-            <a th:href="@{/upload}" class="menu-item protected">
-                <i class="fa-solid fa-square-plus"></i><span>Upload</span>
+
+            <a th:href="@{/upload}"
+               class="menu-item protected">
+
+                <i class="fa-solid fa-square-plus"></i>
+                <span>Upload</span>
+
             </a>
-            <a th:href="@{/profile}" class="menu-item protected">
-                <i class="fa-regular fa-user"></i><span>Profile</span>
+
+            <a th:href="@{/profile}"
+               class="menu-item protected">
+
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+
             </a>
+
             <a href="#" class="menu-item">
-                <i class="fa-solid fa-ellipsis"></i><span>More</span>
+                <i class="fa-solid fa-ellipsis"></i>
+                <span>More</span>
             </a>
+
         </nav>
 
+
         <!-- GUEST -->
+
         <div class="login-area" th:if="${!loggedIn}">
-            <a th:href="@{/login}" class="login-btn">Log in</a>
-            <a th:href="@{/register}" class="register-btn">Register</a>
-            <p>By continuing, you agree to our Terms of Service.</p>
+
+            <a th:href="@{/login}" class="login-btn">
+                Log in
+            </a>
+
+            <a th:href="@{/register}" class="register-btn">
+                Register
+            </a>
+
+            <p>
+                By continuing, you agree to our Terms of Service.
+            </p>
+
         </div>
+
 
         <!-- LOGGED-IN USER -->
+
         <div class="login-area" th:if="${loggedIn}">
-            <p>Welcome, <strong th:text="${username}">User</strong></p>
-            <a th:href="@{/dashboard}" class="register-btn">My Dashboard</a>
+
+            <p>
+                Welcome,
+                <strong th:text="${username}">User</strong>
+            </p>
+
+            <a th:href="@{/dashboard}"
+               class="register-btn">
+                My Dashboard
+            </a>
+
             <form th:action="@{/logout}" method="post">
-                <button type="submit" class="login-btn">Log out</button>
+
+                <button type="submit" class="login-btn">
+                    Log out
+                </button>
+
             </form>
+
         </div>
+
+
+        <!-- SIDEBAR FOOTER -->
 
         <div class="sidebar-footer">
+
             <strong>Company</strong>
+
             <p>About TikTok</p>
+
             <p>Contact</p>
+
             <p>© 2026 TikTok Clone</p>
+
         </div>
+
     </aside>
 
+
     <!-- MAIN CONTENT -->
+
     <main class="main-content">
 
         <header class="top-nav">
+
             <div class="categories" id="categories">
-                <button class="category active" data-category="All">All</button>
-                <button class="category" data-category="Shows">Shows</button>
-                <button class="category" data-category="Comedy">Comedy</button>
-                <button class="category" data-category="Anime">Anime &amp; Comics</button>
-                <button class="category" data-category="Games">Games</button>
-                <button class="category" data-category="Daily Life">Daily Life</button>
-                <button class="category" data-category="Sports">Sports</button>
-                <button class="category" data-category="Education">Education</button>
-                <button class="category" data-category="Food">Food</button>
-                <button class="category" data-category="Society">Society</button>
-                <button class="category" data-category="Relationship">Relationship</button>
+
+                <button class="category active"
+                        data-category="All">
+                    All
+                </button>
+
+                <button class="category"
+                        data-category="Shows">
+                    Shows
+                </button>
+
+                <button class="category"
+                        data-category="Comedy">
+                    Comedy
+                </button>
+
+                <button class="category"
+                        data-category="Anime">
+                    Anime &amp; Comics
+                </button>
+
+                <button class="category"
+                        data-category="Games">
+                    Games
+                </button>
+
+                <button class="category"
+                        data-category="Daily Life">
+                    Daily Life
+                </button>
+
+                <button class="category"
+                        data-category="Sports">
+                    Sports
+                </button>
+
+                <button class="category"
+                        data-category="Education">
+                    Education
+                </button>
+
+                <button class="category"
+                        data-category="Food">
+                    Food
+                </button>
+
+                <button class="category"
+                        data-category="Society">
+                    Society
+                </button>
+
+                <button class="category"
+                        data-category="Relationship">
+                    Relationship
+                </button>
+
             </div>
+
         </header>
+
+
+        <!-- EXPLORE VIDEOS -->
 
         <section class="explore-section">
 
             <div class="section-heading">
+
                 <h2>Explore Videos</h2>
-                <span>Discover videos you may like</span>
+
+                <span>
+                    Discover videos you may like
+                </span>
+
             </div>
 
-            <p th:if="${#lists.isEmpty(videos)}">No videos yet.</p>
+
+            <p th:if="${#lists.isEmpty(videos)}">
+                No videos yet.
+            </p>
+
 
             <div class="video-grid" id="videoGrid">
 
+
+                <!-- VIDEO CARD -->
+
                 <article class="video-card"
+
                          th:each="video : ${videos}"
+
+                         th:data-id="${video.videoId}"
+
                          th:data-category="${video.videoCategory != null ? video.videoCategory : ''}"
+
                          th:data-src="@{/videos/{id}/stream(id=${video.videoId})}"
+
                          th:data-title="${video.title}"
+
                          th:data-caption="${video.caption}"
+
                          th:data-user="${video.user.username}"
+
                          th:data-user-id="${video.user.userId}"
+
                          th:data-views="${video.viewCount != null ? video.viewCount : 0}"
-                         tabindex="0" role="button" aria-label="Open video">
+
+                         tabindex="0"
+
+                         role="button"
+
+                         aria-label="Open video">
+
+
+                    <!-- VIDEO THUMBNAIL -->
 
                     <div class="video-thumbnail">
+
                         <video th:src="@{/videos/{id}/stream(id=${video.videoId})}"
-                               muted preload="metadata"
+
+                               muted
+
+                               preload="metadata"
+
                                style="width:100%; height:100%; object-fit:cover;">
+
                         </video>
+
                     </div>
+
+
+                    <!-- VIDEO INFORMATION -->
 
                     <div class="video-info">
-                        <h4 th:text="${video.title}">Title</h4>
-                        <p th:text="'@' + ${video.user.username}">@user</p>
+
+                        <h4 th:text="${video.title}">
+                            Title
+                        </h4>
+
+                        <p th:text="'@' + ${video.user.username}">
+                            @user
+                        </p>
+
                         <p th:if="${video.videoCategory != null and !#strings.isEmpty(video.videoCategory)}"
-                           th:text="${video.videoCategory}">Category</p>
-                        <p th:text="${video.viewCount} + ' views'">0 views</p>
+
+                           th:text="${video.videoCategory}">
+                            Category
+                        </p>
+
+                        <p th:text="${(video.viewCount != null ? video.viewCount : 0) + ' views'}">
+                            0 views
+                        </p>
+
                     </div>
+
                 </article>
 
+
             </div>
+
         </section>
+
     </main>
+
 </div>
 
-<div class="video-viewer" id="videoViewer" role="dialog" aria-modal="true" aria-label="Video viewer">
+
+<!-- VIDEO VIEWER -->
+
+<div class="video-viewer"
+
+     id="videoViewer"
+
+     role="dialog"
+
+     aria-modal="true"
+
+     aria-label="Video viewer">
+
+
+    <!-- VIDEO -->
+
     <div class="viewer-media">
-        <button class="viewer-close" id="viewerClose" type="button" aria-label="Close">&times;</button>
-        <video id="viewerVideo" controls autoplay playsinline></video>
-        <div class="viewer-actions" aria-label="Video actions">
-            <button class="viewer-action follow-action" id="followAction" type="button">
-                <span class="action-icon"><i class="fa-solid fa-user-plus"></i></span>
+
+        <button class="viewer-close"
+
+                id="viewerClose"
+
+                type="button"
+
+                aria-label="Close">
+
+            &times;
+
+        </button>
+
+
+        <video id="viewerVideo"
+               controls
+               autoplay
+               playsinline>
+        </video>
+
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="viewer-actions"
+             aria-label="Video actions">
+
+
+            <!-- FOLLOW -->
+
+            <button class="viewer-action follow-action"
+
+                    id="followAction"
+
+                    type="button"
+
+                    aria-pressed="false">
+
+                <span class="action-icon">
+
+                    <i class="fa-solid fa-user-plus"></i>
+
+                </span>
+
                 <span>Follow</span>
+
             </button>
-            <button class="viewer-action" id="likeAction" type="button" aria-pressed="false">
-                <span class="action-icon"><i class="fa-solid fa-heart"></i></span>
-                <span class="action-count" id="likeCount">12.4K</span>
+
+
+            <!-- LIKE -->
+
+            <button class="viewer-action"
+
+                    id="likeAction"
+
+                    type="button"
+
+                    aria-pressed="false">
+
+                <span class="action-icon">
+
+                    <i class="fa-solid fa-heart"></i>
+
+                </span>
+
+                <span class="action-count"
+                      id="likeCount">
+                    0
+                </span>
+
             </button>
-            <button class="viewer-action" id="commentAction" type="button">
-                <span class="action-icon"><i class="fa-solid fa-comment-dots"></i></span>
-                <span class="action-count">159</span>
+
+
+            <!-- COMMENT -->
+
+            <button class="viewer-action"
+
+                    id="commentAction"
+
+                    type="button">
+
+                <span class="action-icon">
+
+                    <i class="fa-solid fa-comment-dots"></i>
+
+                </span>
+
+                <span class="action-count"
+                      id="commentCount">
+                    0
+                </span>
+
             </button>
-            <button class="viewer-action" id="saveAction" type="button" aria-pressed="false">
-                <span class="action-icon"><i class="fa-solid fa-bookmark"></i></span>
-                <span class="action-count" id="saveCount">Save</span>
+
+
+            <!-- SAVE -->
+
+            <button class="viewer-action"
+
+                    id="saveAction"
+
+                    type="button"
+
+                    aria-pressed="false">
+
+                <span class="action-icon">
+
+                    <i class="fa-solid fa-bookmark"></i>
+
+                </span>
+
+                <span class="action-count"
+                      id="saveCount">
+                    Save
+                </span>
+
             </button>
+
+
         </div>
+
     </div>
+
+
+    <!-- VIEWER PANEL -->
+
     <aside class="viewer-panel">
+
         <div class="viewer-details">
-            <p class="viewer-user" id="viewerUser">@user</p>
+
+            <p class="viewer-user"
+               id="viewerUser">
+                @user
+            </p>
+
             <h2 id="viewerTitle"></h2>
+
             <p id="viewerCaption"></p>
-            <p class="viewer-meta" id="viewerViews"></p>
+
+            <p class="viewer-meta"
+               id="viewerViews">
+            </p>
+
         </div>
-        <div class="comments-heading">Comments (159)</div>
+
+
+        <!-- COMMENTS HEADING -->
+
+        <div class="comments-heading">
+            Comments (0)
+        </div>
+
+
+        <!-- COMMENTS LIST -->
+
         <div class="comments-list">
-            <div class="comment-item">
-                <strong>@viewer</strong>
-                <p>This looks great!</p>
-            </div>
+
         </div>
-        <form class="comment-form" id="commentForm">
-            <input id="commentInput" type="text" placeholder="Add comment..." aria-label="Add comment">
-            <button type="submit" aria-label="Post comment"><i class="fa-solid fa-paper-plane"></i></button>
+
+
+        <!-- COMMENT FORM -->
+
+        <form class="comment-form"
+              id="commentForm">
+
+            <input id="commentInput"
+
+                   type="text"
+
+                   placeholder="Add comment..."
+
+                   aria-label="Add comment"
+
+                   autocomplete="off"
+
+                   maxlength="1000">
+
+
+            <button type="submit"
+                    aria-label="Post comment">
+
+                <i class="fa-solid fa-paper-plane"></i>
+
+            </button>
+
         </form>
+
     </aside>
+
 </div>
+
+
+<!-- CSRF TOKEN -->
+
+<input type="hidden"
+
+       th:if="${_csrf != null}"
+
+       th:name="${_csrf.parameterName}"
+
+       th:value="${_csrf.token}">
+
+
+<!-- JAVASCRIPT -->
 
 <script th:src="@{/js/feed.js}"></script>
+
 </body>
 </html>

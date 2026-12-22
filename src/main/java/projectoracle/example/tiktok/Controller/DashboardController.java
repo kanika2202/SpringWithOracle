@@ -9,6 +9,7 @@ import projectoracle.example.tiktok.entity.Video;
 import projectoracle.example.tiktok.service.EmailReportService;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,6 +34,7 @@ public class DashboardController {
     private final VideoRepository videoRepository;
     private final FollowRepository followRepository;
     private final EmailReportService emailReportService;
+    private final JdbcTemplate jdbcTemplate;
 
     @Value("${app.video.storage-path}")
     private String storagePath;
@@ -41,12 +43,14 @@ public class DashboardController {
             UserRepository userRepository,
             VideoRepository videoRepository,
             FollowRepository followRepository,
-            EmailReportService emailReportService) {
+            EmailReportService emailReportService,
+            JdbcTemplate jdbcTemplate) {
 
         this.userRepository = userRepository;
         this.videoRepository = videoRepository;
         this.followRepository = followRepository;
         this.emailReportService = emailReportService;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     // =========================
@@ -71,19 +75,69 @@ public class DashboardController {
         Long totalViews =
                 videoRepository.getTotalViewsByUserId(user.getUserId());
 
+        // Get videos saved by this user
+        String savedSql = """
+                SELECT
+                    v.VIDEO_ID AS "videoId",
+                    v.TITLE AS "title",
+                    DBMS_LOB.SUBSTR(v.CAPTION, 4000, 1) AS "caption",
+                    v.VIEW_COUNT AS "viewCount"
+                FROM SAVED_VIDEOS sv
+                JOIN VIDEOS v
+                    ON sv.VIDEO_ID = v.VIDEO_ID
+                WHERE sv.USER_ID = ?
+                ORDER BY sv.CREATED_AT DESC
+                """;
+
+        List<Map<String, Object>> savedVideos =
+                jdbcTemplate.queryForList(
+                        savedSql,
+                        user.getUserId()
+                );
+
+        // Get videos liked by this user
+        String likedSql = """
+                SELECT
+                    v.VIDEO_ID AS "videoId",
+                    v.TITLE AS "title",
+                    DBMS_LOB.SUBSTR(v.CAPTION, 4000, 1) AS "caption",
+                    v.VIEW_COUNT AS "viewCount"
+                FROM LIKES l
+                JOIN VIDEOS v
+                    ON l.VIDEO_ID = v.VIDEO_ID
+                WHERE l.USER_ID = ?
+                ORDER BY l.CREATED_AT DESC
+                """;
+
+        List<Map<String, Object>> likedVideos =
+                jdbcTemplate.queryForList(
+                        likedSql,
+                        user.getUserId()
+                );
+
+        // Send data to dashboard HTML
         model.addAttribute("user", user);
         model.addAttribute("myVideos", myVideos);
         model.addAttribute("totalVideos", totalVideos);
         model.addAttribute("totalViews", totalViews);
+
         model.addAttribute(
                 "followingCount",
                 followRepository.countByFollower_UserId(user.getUserId())
         );
+
         model.addAttribute(
                 "followerCount",
                 followRepository.countByFollowing_UserId(user.getUserId())
         );
-        model.addAttribute("categoryReport", buildCategoryReport(myVideos));
+
+        model.addAttribute(
+                "categoryReport",
+                buildCategoryReport(myVideos)
+        );
+
+        model.addAttribute("savedVideos", savedVideos);
+        model.addAttribute("likedVideos", likedVideos);
 
         return "dashboard";
     }

@@ -30,7 +30,8 @@ public class VideoFileService {
             MultipartFile file,
             Long userId,
             String title,
-            String caption) throws IOException {
+            String caption,
+            String videoCategory) throws IOException {
 
         // 1. Validate user ID
         if (userId == null) {
@@ -49,6 +50,18 @@ public class VideoFileService {
         if (title.length() > 255) {
             throw new IllegalArgumentException(
                     "Title cannot exceed 255 characters");
+        }
+
+        if (videoCategory == null || videoCategory.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Video category is required");
+        }
+
+        videoCategory = videoCategory.trim();
+
+        if (videoCategory.length() > 100) {
+            throw new IllegalArgumentException(
+                    "Video category cannot exceed 100 characters");
         }
 
         // 3. Validate video file
@@ -117,6 +130,7 @@ public class VideoFileService {
                     VIDEO_DATA,
                     VIDEO_NAME,
                     VIDEO_TYPE,
+                    VIDEO_CATEGORY,
                     VIDEO_SIZE,
                     VIEW_COUNT,
                     STATUS,
@@ -127,6 +141,7 @@ public class VideoFileService {
                     ?,
                     ?,
                     BFILENAME('TIKTOK_DIR', ?),
+                    ?,
                     ?,
                     ?,
                     ?,
@@ -150,6 +165,7 @@ public class VideoFileService {
                     newFileName,
                     newFileName,
                     contentType,
+                    videoCategory,
                     file.getSize()
             );
 

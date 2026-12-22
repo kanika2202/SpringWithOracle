@@ -4,32 +4,41 @@ package projectoracle.example.tiktok.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
 public class SecurityConfig {
 
+    // Password Encoder
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Security Configuration
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
         http
+
+            // CSRF
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/api/**")
             )
 
+            // Authorization
             .authorizeHttpRequests(auth -> auth
 
-                // Public pages - GUEST can access
+                // 1. Public pages - GUEST
                 .requestMatchers(
                     "/",
                     "/login",
@@ -44,30 +53,34 @@ public class SecurityConfig {
                     "/error"
                 ).permitAll()
 
-                // Public registration
+                // 2. Public registration
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/users",
                     "/api/users/"
                 ).permitAll()
 
-                // Public authentication API
-                .requestMatchers("/api/auth/**").permitAll()
+                // 3. Public authentication API
+                .requestMatchers(
+                    "/api/auth/**"
+                ).permitAll()
 
-                // Public videos
+                // 4. Public video viewing
                 .requestMatchers(
                     HttpMethod.GET,
                     "/videos/**",
                     "/api/videos/**"
                 ).permitAll()
 
-                // USER personal features
+                // 5. USER personal features
                 .requestMatchers(
                     "/dashboard",
                     "/dashboard/**",
                     "/upload",
                     "/upload/**",
+                    "/profile",
                     "/profile/**",
+                    "/following",
                     "/following/**",
                     "/api/likes/**",
                     "/api/comments/**",
@@ -76,10 +89,21 @@ public class SecurityConfig {
                     "/api/users/**"
                 ).hasRole("USER")
 
-                // Other pages require login
+                // 6. Other pages require authentication
                 .anyRequest().authenticated()
             )
 
+            // Return HTTP 401 for unauthenticated API requests
+            .exceptionHandling(exception -> exception
+    .defaultAuthenticationEntryPointFor(
+        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+        (RequestMatcher) request ->
+            request.getRequestURI()
+                .startsWith(request.getContextPath() + "/api/")
+    )
+)
+
+            // Login
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
@@ -90,6 +114,7 @@ public class SecurityConfig {
                 .permitAll()
             )
 
+            // Logout
             .logout(logout -> logout
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/")

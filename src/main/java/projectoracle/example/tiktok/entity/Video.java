@@ -1,33 +1,42 @@
+
 package projectoracle.example.tiktok.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
- @Table (name = "VIDEOS")
+@Table(name = "VIDEOS")
 public class Video {
-    @Id
 
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "VIDEO_ID")
     private Long videoId;
-    //Relationship with User
+
+    // Relationship with User
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "USER_ID", nullable = false)
     private User user;
 
-    @Column(name = "TITLE",length = 255)
+    @Column(name = "TITLE", length = 255)
     private String title;
 
-    //CLOB
+    // CLOB
     @Lob
     @Column(name = "CAPTION")
     private String caption;
-    //BFILE is handled separately, using JDBC to read the BFILE.
-    @Column (name ="VIDEO_NAME",nullable = false)
+
+    // BFILE is handled separately using JDBC
+    @Column(name = "VIDEO_NAME", nullable = false)
     private String videoName;
+
+    // Video Type: SHORT_VIDEO, LONG_VIDEO, TUTORIAL
     @Column(name = "VIDEO_TYPE", nullable = false)
     private String videoType;
+
+    // Video Category: EDUCATION, COMEDY, MUSIC, GAMING...
+    @Column(name = "VIDEO_CATEGORY", length = 100)
+    private String videoCategory;
 
     @Column(name = "VIDEO_SIZE", nullable = false)
     private Long videoSize;
@@ -102,6 +111,15 @@ public class Video {
 
     public void setVideoType(String videoType) {
         this.videoType = videoType;
+    }
+
+    // Video Category Getter and Setter
+    public String getVideoCategory() {
+        return videoCategory;
+    }
+
+    public void setVideoCategory(String videoCategory) {
+        this.videoCategory = videoCategory;
     }
 
     public Long getVideoSize() {

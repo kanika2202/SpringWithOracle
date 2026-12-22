@@ -41,6 +41,7 @@ public class VideoController {
             @RequestParam("title") String title,
             @RequestParam(value = "caption", required = false)
                     String caption,
+            @RequestParam("videoCategory") String videoCategory,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
 
@@ -60,7 +61,8 @@ public class VideoController {
                     file,
                     user.getUserId(),
                     title,
-                    caption
+                    caption,
+                    videoCategory
             );
 
             redirectAttributes.addFlashAttribute(

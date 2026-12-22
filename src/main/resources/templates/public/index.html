@@ -32,7 +32,7 @@
             <a th:href="@{/}" class="menu-item active">
                 <i class="fa-solid fa-compass"></i><span>Explore</span>
             </a>
-            <a th:href="@{/following}" class="menu-item protected">
+            <a th:href="@{/dashboard/following}" class="menu-item protected">
                 <i class="fa-solid fa-user-group"></i><span>Following</span>
             </a>
             <a href="#" class="menu-item">
@@ -106,12 +106,14 @@
 
             <div class="video-grid" id="videoGrid">
 
-                <article class="video-card" data-category="All"
+                <article class="video-card"
                          th:each="video : ${videos}"
+                         th:data-category="${video.videoCategory != null ? video.videoCategory : ''}"
                          th:data-src="@{/videos/{id}/stream(id=${video.videoId})}"
                          th:data-title="${video.title}"
                          th:data-caption="${video.caption}"
                          th:data-user="${video.user.username}"
+                         th:data-user-id="${video.user.userId}"
                          th:data-views="${video.viewCount != null ? video.viewCount : 0}"
                          tabindex="0" role="button" aria-label="Open video">
 
@@ -125,6 +127,8 @@
                     <div class="video-info">
                         <h4 th:text="${video.title}">Title</h4>
                         <p th:text="'@' + ${video.user.username}">@user</p>
+                        <p th:if="${video.videoCategory != null and !#strings.isEmpty(video.videoCategory)}"
+                           th:text="${video.videoCategory}">Category</p>
                         <p th:text="${video.viewCount} + ' views'">0 views</p>
                     </div>
                 </article>

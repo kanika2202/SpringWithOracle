@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Following | TikTok</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #111; color: white; }
+        .sidebar { width: 230px; height: 100vh; position: fixed; background: #000; padding: 25px; }
+        .sidebar h2 { color: #fe2c55; }
+        .sidebar a { display: block; color: white; text-decoration: none; padding: 15px 5px; }
+        .sidebar a:hover { color: #fe2c55; }
+        .main { margin-left: 230px; padding: 35px; max-width: 900px; }
+        .message { padding: 12px; border-radius: 8px; background: #e9f8ee; color: #16753a; margin: 20px 0; }
+        .error-message { padding: 12px; border-radius: 8px; background: #fde8ea; color: #9b1c31; margin: 20px 0; }
+        .following-list { display: grid; gap: 12px; margin-top: 20px; }
+        .following-user { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            background: #222; border-radius: 12px; padding: 18px; }
+        .following-user h3 { margin: 0 0 5px; }
+        .following-user p { margin: 0; color: #aaa; }
+        .unfollow-btn { border: 0; border-radius: 8px; padding: 9px 14px; background: #fe2c55;
+            color: white; font-weight: bold; cursor: pointer; }
+        .empty { background: #222; border-radius: 12px; padding: 25px; color: #aaa; }
+        @media (max-width: 800px) {
+            .sidebar { width: 100%; height: auto; position: static; }
+            .main { margin-left: 0; padding: 25px; }
+            .following-user { align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>TikTok</h2>
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/dashboard}">My Dashboard</a>
+    <a th:href="@{/dashboard/following}">Following</a>
+    <a th:href="@{/upload}">Upload Video</a>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+<main class="main">
+    <h1>Following</h1>
+    <p th:text="${'Accounts followed by ' + user.username + ' (' + followingCount + ')'}">Following</p>
+
+    <div class="message" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="error-message" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <div class="following-list" th:unless="${#lists.isEmpty(followingUsers)}">
+        <article class="following-user" th:each="followedUser : ${followingUsers}">
+            <div>
+                <h3 th:text="${followedUser.fullName != null and !#strings.isEmpty(followedUser.fullName)
+                    ? followedUser.fullName : followedUser.username}">User name</h3>
+                <p th:text="'@' + ${followedUser.username}">@username</p>
+            </div>
+            <form th:action="@{/dashboard/following/{id}/unfollow(id=${followedUser.userId})}" method="post"
+                  onsubmit="return confirm('Unfollow this account?');">
+                <button type="submit" class="unfollow-btn">Unfollow</button>
+            </form>
+        </article>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(followingUsers)}">
+        You are not following any accounts yet.
+    </div>
+</main>
+</body>
+</html>
